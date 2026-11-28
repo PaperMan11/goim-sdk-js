@@ -546,6 +546,23 @@ export interface ConversationSeqs {
   serverMaxSeq?: number;
 }
 
+// ———— 好友 / 黑名单（RelMgr），对齐 core pkg/model/relation.go ———
+
+// 好友申请处理结果（对齐 core HandleResultApproved / HandleResultRejected）
+export const FriendApplicationResult = {
+  Unprocessed: 0,
+  Approve: 1,
+  Reject: -1,
+} as const;
+
+// 双向好友关系
+export interface FriendRelation {
+  user1?: string;
+  user2?: string;
+  inUser1Friends?: boolean;
+  inUser2Friends?: boolean;
+}
+
 // 本地缓存条数统计
 export interface LocalDataStats {
   conversations: number;

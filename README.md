@@ -220,6 +220,26 @@ interface GoimLogConfig {
 | `register(users)` | 注册用户资料（未注册用户也可调用，用于补昵称/头像） |
 | `getUsersInfo(userIDs)` | 批量拉取用户资料 |
 
+`relation`（好友 / 黑名单，服务端权威）
+
+| 方法 | 说明 |
+| --- | --- |
+| `addFriend(toUserID, reqMsg?, ex?, fromUserID?)` | 发起好友申请，`fromUserID` 默认当前用户 |
+| `addFriendResponse(fromUserID, handleResult, handleMsg?, toUserID?)` | 处理好友申请（`FriendApplicationResult`），`toUserID` 默认当前用户 |
+| `deleteFriend(friendUserID, ownerUserID?)` | 删除好友 |
+| `getFriendList(userID?, pagination?)` | 好友分页列表，返回 `{ total, friends }` |
+| `getFriendApplyList(userID?, pagination?, handleResults?)` | 收到的申请列表，返回 `{ total, requests }` |
+| `getSelfFriendApplyList(userID?, pagination?, handleResults?)` | 我发出的申请列表，返回 `{ total, requests }` |
+| `setFriendRemark(friendUserID, remark, ownerUserID?)` | 设置好友备注 |
+| `isFriend(userID1, userID2?)` | 双向好友关系 `FriendRelation` |
+| `getFriendIDs(userID?)` | 好友 ID 全量列表 |
+| `importFriend(friendUserIDs, ownerUserID?)` | 批量导入好友 |
+| `addBlack(blackUserID, ex?, ownerUserID?)` | 加入黑名单 |
+| `removeBlack(blackUserID, ownerUserID?)` | 移出黑名单 |
+| `getBlackList(userID?, pagination?)` | 黑名单分页列表，返回 `{ total, blacks }` |
+
+相关常量：`FriendApplicationResult`（0 未处理 / 1 同意 / -1 拒绝）。`handleResults` 为空数组表示不过滤。增量同步接口（`GetIncrementalFriends` / `GetIncrementalBlacks` / `GetFullFriendUserIDs`）由 core 内部 sync 模块使用，未对外开放。
+
 `groups`
 
 | 方法 | 说明 |
