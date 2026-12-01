@@ -58,6 +58,11 @@ export const EventType = {
   GroupMemberInvited: 52,
   ConversationCreated: 53,
   TokenRefreshFailed: 54,
+  GroupMemberInfoSet: 55,
+  GroupMemberSetToAdmin: 56,
+  GroupMemberSetToOrdinary: 57,
+  GroupInfoSetAnnouncement: 58,
+  GroupInfoSetName: 59,
 } as const;
 
 export type EventTypeValue = (typeof EventType)[keyof typeof EventType];
@@ -119,6 +124,11 @@ export const EVENT_NAMES: readonly string[] = [
   'EventGroupMemberInvited',
   'EventConversationCreated',
   'EventTokenRefreshFailed',
+  'EventGroupMemberInfoSet',
+  'EventGroupMemberSetToAdmin',
+  'EventGroupMemberSetToOrdinary',
+  'EventGroupInfoSetAnnouncement',
+  'EventGroupInfoSetName',
 ];
 
 export function eventNameOf(type: number): string {
