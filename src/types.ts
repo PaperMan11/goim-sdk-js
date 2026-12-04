@@ -340,6 +340,8 @@ export interface Conversation {
   userID?: string;
   groupID?: string;
   isPinned?: boolean;
+  // 群会话状态：0 正常在群 / 1 已退群（含被踢，会话只读）/ 2 群已解散（只读）
+  groupStatus?: number;
   minSeq?: number;
   maxSeq?: number;
   unreadCount?: number;
@@ -348,6 +350,13 @@ export interface Conversation {
   msgInfo?: MsgInfo;
   ex?: string;
 }
+
+// 群会话状态（对齐 core ConversationGroupStatus*），用于渲染「已退出群 / 群已解散」只读会话
+export const ConversationGroupStatus = {
+  Normal: 0,
+  Quit: 1,
+  Dismissed: 2,
+} as const;
 
 export interface UserInfo {
   userID?: string;

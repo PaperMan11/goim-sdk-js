@@ -186,6 +186,8 @@ interface GoimLogConfig {
 
 > 本地未读 / 单会话本地直读已收敛到 `goim.local`（对应 core `Client.Local()`）。
 
+会话对象新增 `groupStatus`：`0` 正常在群 / `1` 已退出（含被踢，会话只读）/ `2` 群已解散（只读），对应常量 `ConversationGroupStatus`（`Normal` / `Quit` / `Dismissed`）。服务端与本地缓存（`local.listConversations` 等）返回的会话均带该字段。
+
 `local`（本地缓存只读门面，不发网络请求）
 
 | 方法 | 说明 |
