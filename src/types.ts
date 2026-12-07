@@ -135,22 +135,22 @@ export const MsgOption = {
 
 // 常用 options 组合（对应 protocol-message.md §5 的典型组合）
 export const MsgOptionPreset = {
-  // 普通聊天消息
+  // 普通聊天消息（unreadCount=false 表示计入未读）
   Normal: {
     history: true,
     persistent: true,
     offlinePush: true,
-    unreadCount: true,
+    unreadCount: false,
     conversationUpdate: true,
     senderSync: true,
     isSendMsg: true,
   },
-  // 正在输入：不落库、不计未读、不更新会话
+  // 正在输入：不落库、不计未读（unreadCount=true 表示不计未读）、不更新会话
   Typing: {
     history: false,
     persistent: false,
     offlinePush: false,
-    unreadCount: false,
+    unreadCount: true,
     conversationUpdate: false,
     senderSync: false,
     isNotNotification: true,
@@ -161,7 +161,7 @@ export const MsgOptionPreset = {
     history: false,
     persistent: true,
     offlinePush: false,
-    unreadCount: false,
+    unreadCount: true,
     conversationUpdate: true,
     senderSync: true,
     isSendMsg: false,
@@ -171,7 +171,7 @@ export const MsgOptionPreset = {
     history: false,
     persistent: false,
     offlinePush: false,
-    unreadCount: false,
+    unreadCount: true,
     conversationUpdate: false,
     senderSync: false,
     isSendMsg: true,
@@ -181,7 +181,7 @@ export const MsgOptionPreset = {
     history: true,
     persistent: true,
     offlinePush: true,
-    unreadCount: false,
+    unreadCount: true,
     conversationUpdate: true,
     notPrivate: true,
     isSendMsg: true,
