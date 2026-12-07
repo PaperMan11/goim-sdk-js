@@ -168,6 +168,7 @@ interface GoimLogConfig {
 | 方法 | 说明 |
 | --- | --- |
 | `sendText(target, text, { clientMsgID? })` | 构造并发送文本消息（contentType=101），返回 `SendMsgResp` |
+| `sendCustom(target, data, opts?)` | 构造并发送自定义消息（contentType 默认 110，可选 119 / 120），`opts` 含 `extension` / `description` / `options` / `clientMsgID` |
 | `send(msg)` | 发送现成 `MsgData`（图片 / 自定义消息自行补齐字段） |
 | `historyLocal(conversationID, ownerUserID?)` | 本地 IndexedDB 历史消息，需先等待 SyncFinish |
 | `getHistoryMsgs(conversationID, beforeSeq?, count?)` | 服务端分页历史（降序），返回 `HistoryMsgsPage` 并写入本地缓存；翻页传上一页 `oldestSeq - 1` |
@@ -292,6 +293,22 @@ const quote = parseContent(ContentType.Quote, msg.content); // 按类型收窄
 ```
 
 支持 101/102/103/104/105/106/107/108/109/110/111/113/114/117/118/119/120/202/203；未知类型回退为普通 JSON.parse。
+
+**自定义消息**：宿主可自定义负载并在会话内收发（contentType 110，或 119 不触发会话 / 120 仅在线）：
+
+```ts
+// 发送：data 建议为 JSON 字符串，接收方按 contentType 解析
+await goim.messages.sendCustom(
+  { sessionType: SessionType.C2C, userID: 'u1' },
+  JSON.stringify({ action: 'vote', pollID: 'p1' }),
+  { description: '投票邀请' },
+);
+
+// 接收
+const custom = parseCustomContent(msg.content); // CustomContent { data, extension, description }
+const payload = custom?.data ? JSON.parse(custom.data) : undefined;
+```
+
 
 **通知解析**（contentType ≥ 1000）：content 为 `{"detail":"<Tips JSON 字符串>"}`，需二次解析：
 

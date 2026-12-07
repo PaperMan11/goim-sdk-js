@@ -1,5 +1,5 @@
 import { listLocalMessages } from '../idb';
-import { buildTextContent } from '../protocol/content';
+import { buildCustomContent, buildTextContent } from '../protocol/content';
 import {
   ContentType,
   MsgFrom,
@@ -35,6 +35,32 @@ export class MessagesModule extends ModuleBase {
   // 发送现成 MsgData（图片/自定义消息等场景自行补齐 contentType/content）
   send(msg: MsgData): Promise<SendMsgResp> {
     return this.goim.call('MsgMgr.SendMsg', [msg]);
+  }
+
+  // 发送自定义消息：content 为 CustomContent {data, extension, description}。
+  // data 为宿主自定义负载（建议 JSON 字符串）；contentType 默认 110，
+  // 可选 119（不触发会话）/ 120（仅在线），接收方用 parseCustomContent 解析。
+  async sendCustom(
+    target: SendTarget,
+    data: string,
+    opts: {
+      clientMsgID?: string;
+      contentType?: number;
+      extension?: string;
+      description?: string;
+      options?: Record<string, boolean>;
+    } = {},
+  ): Promise<SendMsgResp> {
+    const msg = this.buildMsg(target, {
+      contentType: opts.contentType ?? ContentType.Custom,
+      content: buildCustomContent(data, {
+        extension: opts.extension,
+        description: opts.description,
+      }),
+      options: opts.options,
+      clientMsgID: opts.clientMsgID,
+    });
+    return this.goim.call<SendMsgResp>('MsgMgr.SendMsg', [msg]);
   }
 
   // 本地消息缓存（需先等待 EventSyncFinish）
@@ -116,17 +142,33 @@ export class MessagesModule extends ModuleBase {
     text: string,
     clientMsgID?: string,
   ): MsgData {
+    // 协议要求 content 为 JSON 字符串：{"text":"...","atUsers":[]}
+    return this.buildMsg(target, {
+      contentType: ContentType.Text,
+      content: buildTextContent(text),
+      clientMsgID,
+    });
+  }
+
+  private buildMsg(
+    target: SendTarget,
+    fields: {
+      contentType: number;
+      content: string;
+      options?: Record<string, boolean>;
+      clientMsgID?: string;
+    },
+  ): MsgData {
     const now = Date.now();
     const msg: MsgData = {
-      clientMsgID: clientMsgID ?? newClientMsgID(),
+      clientMsgID: fields.clientMsgID ?? newClientMsgID(),
       sendID: this.goim.requireUserID(),
       senderPlatformID: this.goim.platformID,
       sessionType: target.sessionType,
       msgFrom: MsgFrom.User,
-      contentType: ContentType.Text,
-      // 协议要求 content 为 JSON 字符串：{"text":"...","atUsers":[]}
-      content: buildTextContent(text),
-      options: { ...MsgOptionPreset.Normal },
+      contentType: fields.contentType,
+      content: fields.content,
+      options: fields.options ?? { ...MsgOptionPreset.Normal },
       createTime: now,
       sendTime: now,
     };
