@@ -1,5 +1,5 @@
 import { listLocalMessages } from '../idb';
-import { buildCustomContent, buildTextContent } from '../protocol/content';
+import { buildCustomContent, buildTextContent, buildTypingContent } from '../protocol/content';
 import {
   ContentType,
   MsgFrom,
@@ -59,6 +59,17 @@ export class MessagesModule extends ModuleBase {
       }),
       options: opts.options,
       clientMsgID: opts.clientMsgID,
+    });
+    return this.goim.call<SendMsgResp>('MsgMgr.SendMsg', [msg]);
+  }
+
+  // 发送正在输入信号（contentType=113）：按 MsgOptionPreset.Typing 不落库、
+  // 不计未读、不更新会话摘要，仅在线异步下发；宿主自行节流，失败可静默忽略
+  async sendTyping(target: SendTarget): Promise<SendMsgResp> {
+    const msg = this.buildMsg(target, {
+      contentType: ContentType.Typing,
+      content: buildTypingContent('1'),
+      options: { ...MsgOptionPreset.Typing },
     });
     return this.goim.call<SendMsgResp>('MsgMgr.SendMsg', [msg]);
   }
