@@ -1,6 +1,15 @@
 import { listLocalMessages } from '../idb';
-import { buildCustomContent, buildTextContent, buildTypingContent } from '../protocol/content';
 import {
+  atUserIDs,
+  buildAtTextContent,
+  buildCustomContent,
+  buildTextContent,
+  buildTypingContent,
+  isAtAll,
+  type AtUser,
+} from '../protocol/content';
+import {
+  AtAllTag,
   ContentType,
   MsgFrom,
   MsgOptionPreset,
@@ -70,6 +79,25 @@ export class MessagesModule extends ModuleBase {
       contentType: ContentType.Typing,
       content: buildTypingContent('1'),
       options: { ...MsgOptionPreset.Typing },
+    });
+    return this.goim.call<SendMsgResp>('MsgMgr.SendMsg', [msg]);
+  }
+
+  // 发送 @消息（contentType=106 AtText）：content 为 {"text","atUsers"}，
+  // 顶层 atUserIDList 与之同步（@所有人时末尾追加 AtAllTag，见 protocol-message.md §3.6）
+  async sendAtText(
+    target: SendTarget,
+    text: string,
+    atUsers: AtUser[],
+    opts: { clientMsgID?: string } = {},
+  ): Promise<SendMsgResp> {
+    const msg = this.buildMsg(target, {
+      contentType: ContentType.AtText,
+      content: buildAtTextContent(text, atUsers),
+      atUserIDList: isAtAll(atUsers)
+        ? [...atUserIDs(atUsers), AtAllTag]
+        : atUserIDs(atUsers),
+      clientMsgID: opts.clientMsgID,
     });
     return this.goim.call<SendMsgResp>('MsgMgr.SendMsg', [msg]);
   }
@@ -168,6 +196,7 @@ export class MessagesModule extends ModuleBase {
       content: string;
       options?: Record<string, boolean>;
       clientMsgID?: string;
+      atUserIDList?: string[];
     },
   ): MsgData {
     const now = Date.now();
@@ -183,6 +212,7 @@ export class MessagesModule extends ModuleBase {
       createTime: now,
       sendTime: now,
     };
+    if (fields.atUserIDList?.length) msg.atUserIDList = fields.atUserIDList;
     if (target.sessionType === SessionType.Group) {
       if (!target.groupID) throw new Error('群聊消息必须提供 groupID');
       msg.groupID = target.groupID;
